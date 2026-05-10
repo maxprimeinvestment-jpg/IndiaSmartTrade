@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src/_shared/
+.env
+.env.local
+.env.*.local
+*.log
+coverage/
+.tsbuildinfo
+prisma/migrations/dev/

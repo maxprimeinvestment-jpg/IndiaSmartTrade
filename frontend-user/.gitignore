@@ -1,0 +1,10 @@
+node_modules/
+src/_shared/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+*.log
+.tsbuildinfo
+next-env.d.ts
