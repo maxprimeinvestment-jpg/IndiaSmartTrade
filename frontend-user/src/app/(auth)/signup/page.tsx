@@ -58,11 +58,22 @@ export default function SignupPage() {
         password,
         phone: phone || undefined,
       });
+      // Backend with AUTH_OTP_ENABLED=false returns tokens directly — skip OTP screen.
+      if (data.accessToken) {
+        setAuth({
+          user: data.user,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+        });
+        toast.success('Account created — welcome.');
+        router.replace('/quotes');
+        return;
+      }
       toast.success(`Code sent to ${data.email}`);
       setStep('otp');
       startCountdown(data.expiresInSeconds ?? 600);
     } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? 'Could not send code');
+      toast.error(err?.response?.data?.message ?? 'Could not sign up');
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +123,7 @@ export default function SignupPage() {
           transition={{ duration: 0.4 }}
           className="mb-8 text-center"
         >
-          <h1 className="text-4xl font-bold tracking-tight">PipNova</h1>
+          <h1 className="text-4xl font-bold tracking-tight">IndiaSmartTrade</h1>
           <p className="mt-2 text-sm text-text-muted">
             {step === 'details'
               ? 'Create your trading account in seconds.'

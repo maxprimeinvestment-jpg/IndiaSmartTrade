@@ -27,19 +27,20 @@ export abstract class BaseMarketProvider implements MarketProvider, OnModuleInit
     this.publisher = new Redis(redisUrl);
   }
 
+  /** Symbols this provider handles. Subclasses override to constrain. */
   get symbols(): readonly SymbolDef[] {
     return SYMBOLS;
   }
 
   async onModuleInit() {
-    for (const sym of SYMBOLS) {
+    for (const sym of this.symbols) {
       this.state.set(sym.code, this.initial(sym));
     }
     for (const [, q] of this.state) {
-      await this.redis.set(`quote:${q.symbol}`, JSON.stringify(q), 'EX', 60);
+      await this.redis.set(`quote:${q.symbol}`, JSON.stringify(q), 'EX', 86_400);
     }
     await this.start();
-    this.logger.log(`${this.providerName} provider running with ${SYMBOLS.length} symbols`);
+    this.logger.log(`${this.providerName} provider running with ${this.symbols.length} symbols`);
   }
 
   async onModuleDestroy() {
@@ -53,7 +54,7 @@ export abstract class BaseMarketProvider implements MarketProvider, OnModuleInit
 
   /** Concrete providers call this with each new tick. */
   protected async publishTick(input: Partial<LiveQuote> & { symbol: string }) {
-    const def = SYMBOLS.find((s) => s.code === input.symbol);
+    const def = this.symbols.find((s) => s.code === input.symbol);
     if (!def) return;
     const prev = this.state.get(input.symbol);
     const last = round(input.last ?? prev?.last ?? def.startPrice, def.digits);
@@ -71,7 +72,7 @@ export abstract class BaseMarketProvider implements MarketProvider, OnModuleInit
       timestamp: input.timestamp ?? Date.now(),
     };
     this.state.set(tick.symbol, tick);
-    await this.redis.set(`quote:${tick.symbol}`, JSON.stringify(tick), 'EX', 60);
+    await this.redis.set(`quote:${tick.symbol}`, JSON.stringify(tick), 'EX', 86_400);
     await this.publisher.publish(MARKET_TICKS_CHANNEL, JSON.stringify([tick]));
   }
 
@@ -87,12 +88,12 @@ export abstract class BaseMarketProvider implements MarketProvider, OnModuleInit
 
   async getVisibleSymbols(): Promise<readonly SymbolDef[]> {
     const flags = await Promise.all(
-      SYMBOLS.map(async (s) => {
+      this.symbols.map(async (s) => {
         const v = await this.redis.get(`market:visibility:${s.code}`);
         return v === null || v === '1';
       }),
     );
-    return SYMBOLS.filter((_, i) => flags[i]);
+    return this.symbols.filter((_, i) => flags[i]);
   }
 
   protected initial(sym: SymbolDef): LiveQuote {

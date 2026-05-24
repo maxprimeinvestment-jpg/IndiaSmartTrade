@@ -10,7 +10,7 @@ const RECONNECT_BASE_MS = 1_000;
 const RECONNECT_MAX_MS = 30_000;
 
 /**
- * Twelve Data → PipNova symbol mapping. Twelve Data uses BASE/QUOTE format
+ * Twelve Data → IndiaSmartTrade symbol mapping. Twelve Data uses BASE/QUOTE format
  * for forex, BTC/USD for crypto, and ticker codes for indices/commodities.
  * Anything not present here falls back to the random walk via Mock.
  */
@@ -58,14 +58,27 @@ export class TwelveDataMarketProvider extends BaseMarketProvider {
   private reconnectAttempt = 0;
   private mockInterval: NodeJS.Timeout | null = null;
   private readonly apiKey: string;
-  /** Symbols not covered by Twelve Data (e.g. proprietary indices) — driven by a tiny random walk. */
-  private readonly fallbackSymbols: SymbolDef[];
+  private readonly symbolFilter?: (s: SymbolDef) => boolean;
   private closed = false;
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService, symbolFilter?: (s: SymbolDef) => boolean) {
     super(config.get<string>('REDIS_URL') ?? 'redis://localhost:6379', 'TwelveDataProvider');
     this.apiKey = config.get<string>('MARKET_API_KEY') ?? '';
-    this.fallbackSymbols = SYMBOLS.filter((s) => !SYMBOL_MAP[s.code]);
+    this.symbolFilter = symbolFilter;
+  }
+
+  override get symbols(): readonly SymbolDef[] {
+    return this.symbolFilter ? SYMBOLS.filter(this.symbolFilter) : SYMBOLS;
+  }
+
+  /** Symbols Twelve Data covers via WebSocket (a subset of `this.symbols`). */
+  private get mappedSymbols(): readonly SymbolDef[] {
+    return this.symbols.filter((s) => SYMBOL_MAP[s.code]);
+  }
+
+  /** Symbols we own but Twelve Data doesn't cover — driven by random walk. */
+  private get fallbackSymbols(): readonly SymbolDef[] {
+    return this.symbols.filter((s) => !SYMBOL_MAP[s.code]);
   }
 
   protected async start() {
@@ -95,9 +108,9 @@ export class TwelveDataMarketProvider extends BaseMarketProvider {
 
     ws.on('open', () => {
       this.reconnectAttempt = 0;
-      const params = Object.values(SYMBOL_MAP).join(',');
+      const params = this.mappedSymbols.map((s) => SYMBOL_MAP[s.code]).join(',');
       ws.send(JSON.stringify({ action: 'subscribe', params: { symbols: params } }));
-      this.logger.log(`WS connected, subscribed to ${Object.keys(SYMBOL_MAP).length} symbols`);
+      this.logger.log(`WS connected, subscribed to ${this.mappedSymbols.length} symbols`);
       this.startHeartbeat();
     });
 
@@ -145,7 +158,7 @@ export class TwelveDataMarketProvider extends BaseMarketProvider {
   private async onPrice(msg: TwelveDataPriceEvent) {
     const localSymbol = REVERSE_MAP[msg.symbol];
     if (!localSymbol) return;
-    const def = SYMBOLS.find((s) => s.code === localSymbol);
+    const def = this.symbols.find((s) => s.code === localSymbol);
     if (!def) return;
     const last = msg.price;
     // TwelveData publishes bid/ask on currency pairs but not always on commodities/crypto.

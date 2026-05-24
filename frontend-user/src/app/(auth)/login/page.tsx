@@ -20,8 +20,8 @@ export default function LoginPage() {
   const toast = useToast();
   const setAuth = useAuthStore((s) => s.setAuth);
   const user = useAuthStore((s) => s.user);
-  const [email, setEmail] = useState('trader@pipnova.io');
-  const [password, setPassword] = useState('Password1');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function LoginPage() {
             <span className="h-1.5 w-1.5 rounded-full bg-bull" />
             Markets are open
           </div>
-          <h1 className="text-4xl font-bold tracking-tight">PipNova</h1>
+          <h1 className="text-4xl font-bold tracking-tight">IndiaSmartTrade</h1>
           <p className="mt-2 text-sm text-text-muted">
             Trade live forex against a simulation. Internal execution, real prices.
           </p>
@@ -102,7 +102,7 @@ export default function LoginPage() {
             </Button>
           </form>
           <p className="mt-5 text-center text-xs text-text-muted">
-            New to PipNova?{' '}
+            New to IndiaSmartTrade?{' '}
             <Link href="/signup" className="font-medium text-brand hover:underline">
               Create account
             </Link>

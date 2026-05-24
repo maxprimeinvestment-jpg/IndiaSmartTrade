@@ -38,12 +38,13 @@ export class AuthController {
 
   @Post('signup/request-otp')
   @ApiOperation({
-    summary: 'Step 1 of signup — sends a 6-digit OTP to the email. Account is not created yet.',
+    summary:
+      'Signup step 1. With AUTH_OTP_ENABLED=true (default), sends a 6-digit OTP and defers account creation. With AUTH_OTP_ENABLED=false, creates the account immediately and returns tokens.',
   })
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
-  requestSignupOtp(@Body() dto: SignupDto) {
-    return this.auth.requestSignupOtp(dto);
+  requestSignupOtp(@Body() dto: SignupDto, @Req() req: Request) {
+    return this.auth.requestSignupOtp(dto, ctxFromReq(req));
   }
 
   @Post('signup/verify-otp')

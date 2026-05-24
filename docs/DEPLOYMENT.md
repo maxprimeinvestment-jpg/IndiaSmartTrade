@@ -16,7 +16,7 @@ cd frontend-admin && npm install && npm run dev -- -p 3001
 | backend (REST)    | http://localhost:4000           |
 | backend (Swagger) | http://localhost:4000/docs      |
 | backend (WS)      | ws://localhost:4000/socket.io   |
-| postgres          | localhost:5433 (pipnova/pipnova_dev_password) |
+| postgres          | localhost:5433 (indiasmarttrade/indiasmarttrade_dev_password) |
 | redis             | localhost:6380                  |
 
 ## Production topology
@@ -30,7 +30,7 @@ cd frontend-admin && npm install && npm run dev -- -p 3001
                      │  │  │
          ┌───────────┘  │  └────────────┐
          ▼              ▼               ▼
-   pipnova.com    admin.pipnova.com   api.pipnova.com
+   indiasmarttrade.com    admin.indiasmarttrade.com   api.indiasmarttrade.com
    (PM2 :3000)   (PM2 :3001)         (PM2 :4000)
    frontend-user  frontend-admin     backend
                                           │
@@ -47,7 +47,7 @@ cd frontend-admin && npm install && npm run dev -- -p 3001
 module.exports = {
   apps: [
     {
-      name: 'pipnova-user',
+      name: 'indiasmarttrade-user',
       cwd: './frontend-user',
       script: 'node_modules/next/dist/bin/next',
       args: 'start -p 3000',
@@ -55,7 +55,7 @@ module.exports = {
       exec_mode: 'fork',
     },
     {
-      name: 'pipnova-admin',
+      name: 'indiasmarttrade-admin',
       cwd: './frontend-admin',
       script: 'node_modules/next/dist/bin/next',
       args: 'start -p 3001',
@@ -63,7 +63,7 @@ module.exports = {
       exec_mode: 'fork',
     },
     {
-      name: 'pipnova-api',
+      name: 'indiasmarttrade-api',
       cwd: './backend',
       script: 'dist/main.js',
       instances: 'max',

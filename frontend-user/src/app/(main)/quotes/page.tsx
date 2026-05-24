@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Bitcoin, Coins, Globe2, LineChart, Search } from 'lucide-react';
+import { Bitcoin, Building2, Coins, Globe2, IndianRupee, LineChart, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Card, Skeleton } from '@/components/ui';
 import { QuoteRow } from '@/components/QuoteRow';
@@ -10,13 +10,17 @@ import { TradeModal } from '@/components/TradeModal';
 import { cn } from '@/lib/cn';
 import { api } from '@/lib/api';
 import { useLiveQuotes } from '@/hooks/useLiveQuotes';
-import type { MarketCategory } from '@shared/market';
+import type { CurrencyCode, MarketCategory, MarketHours, MarketRegion } from '@shared/market';
 
 type SymbolDef = {
   code: string;
   displayName: string;
   category: MarketCategory;
   digits: number;
+  region?: MarketRegion;
+  currency?: CurrencyCode;
+  lotSize?: number;
+  hours?: MarketHours | null;
 };
 
 type Filter = MarketCategory | undefined;
@@ -27,6 +31,8 @@ const CATEGORIES: { value: Filter; label: string; icon: typeof Globe2 }[] = [
   { value: 'INDICES', label: 'Indices', icon: LineChart },
   { value: 'COMMODITY', label: 'Commodity', icon: Coins },
   { value: 'CRYPTO', label: 'Crypto', icon: Bitcoin },
+  { value: 'INDIAN_INDEX', label: 'India Index', icon: IndianRupee },
+  { value: 'INDIAN_EQUITY', label: 'India Stocks', icon: Building2 },
 ];
 
 export default function QuotesPage() {
@@ -54,6 +60,7 @@ export default function QuotesPage() {
   }, [symbolsQ.data, filter, search]);
 
   const tradeQuote = tradeSymbol ? liveQuotes.get(tradeSymbol) : undefined;
+  const tradeSymDef = tradeSymbol ? symbolsQ.data?.find((s) => s.code === tradeSymbol) : undefined;
 
   const movers = useMemo(
     () =>
@@ -80,6 +87,9 @@ export default function QuotesPage() {
           <div className="flex gap-2 pb-1">
             {movers.map((m) => {
               const positive = m.changePct24h >= 0;
+              const def = symbolsQ.data?.find((s) => s.code === m.symbol);
+              const cur = def?.currency === 'INR' ? '₹' : '';
+              const dig = def?.digits ?? 5;
               return (
                 <button
                   key={m.symbol}
@@ -87,7 +97,10 @@ export default function QuotesPage() {
                   className="min-w-[140px] shrink-0 rounded-2xl border border-border bg-bg-surface p-3 text-left transition-colors hover:border-brand/40"
                 >
                   <p className="text-[10px] uppercase tracking-wide text-text-muted">{m.symbol}</p>
-                  <p className="mt-1 font-mono text-sm font-semibold tabular-nums">{m.last.toFixed(5)}</p>
+                  <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
+                    {cur}
+                    {m.last.toFixed(dig)}
+                  </p>
                   <p
                     className={cn(
                       'mt-0.5 text-[11px] font-medium tabular-nums',
@@ -109,7 +122,7 @@ export default function QuotesPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search EURUSD, BTC, gold…"
+            placeholder="Search EURUSD, RELIANCE, NIFTY…"
             className="h-11 w-full rounded-xl border border-border bg-bg-surface pl-10 pr-3 text-sm placeholder:text-text-muted/60 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
           />
         </div>
@@ -163,7 +176,7 @@ export default function QuotesPage() {
               ))}
           {!symbolsQ.isLoading && symbols.length === 0 && (
             <div className="px-4 py-8 text-center text-xs text-text-muted">
-              No symbols match "{search}".
+              No symbols match &quot;{search}&quot;.
             </div>
           )}
         </div>
@@ -174,6 +187,7 @@ export default function QuotesPage() {
         onClose={() => setTradeSymbol(null)}
         symbol={tradeSymbol ?? ''}
         quote={tradeQuote}
+        symbolDef={tradeSymDef}
       />
     </section>
   );

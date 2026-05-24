@@ -11,6 +11,7 @@ import type { TradingClient, TradingCloseReason } from '../../common/trading/tra
 import { MARKET_PROVIDER_TOKEN } from '../market-data/market-provider.token';
 import type { MarketProvider } from '../market-data/market-provider.interface';
 import { SYMBOL_BY_CODE } from '../market-data/symbols';
+import { formatNextOpenIST, isMarketOpen, nextOpen } from '@shared/market';
 import { PositionRegistry } from '../positions/position-registry';
 import type { OpenPositionDto } from './dto/open-position.dto';
 import type { UpdateSlTpDto } from './dto/update-sltp.dto';
@@ -31,6 +32,24 @@ export class TradingService implements TradingClient {
     if (!sym) throw new BadRequestException('Unknown symbol');
     if (!ALLOWED_LEVERAGE.has(dto.leverage)) throw new BadRequestException('Invalid leverage');
     if (dto.lots <= 0) throw new BadRequestException('Lots must be positive');
+
+    if (!isMarketOpen(sym.hours)) {
+      const whenStr = formatNextOpenIST(nextOpen(sym.hours));
+      throw new BadRequestException(
+        whenStr
+          ? `${sym.code} market is closed. Next open: ${whenStr}`
+          : `${sym.code} market is closed`,
+      );
+    }
+    if (sym.region === 'IN' && sym.lotSize > 0) {
+      const r = dto.lots / sym.lotSize;
+      if (Math.abs(r - Math.round(r)) > 1e-9) {
+        const unit = sym.category === 'INDIAN_EQUITY' ? 'share' : 'lot';
+        throw new BadRequestException(
+          `${sym.code} must be traded in multiples of ${sym.lotSize} ${unit}.`,
+        );
+      }
+    }
 
     const quote = await this.market.getQuoteFromCache(sym.code);
     if (!quote) throw new BadRequestException('No price available for symbol');

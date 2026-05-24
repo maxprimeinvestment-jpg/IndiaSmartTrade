@@ -32,6 +32,8 @@ const CATEGORY_LABELS: Record<MarketCategory, string> = {
   INDICES: 'Indices',
   COMMODITY: 'Commodity',
   CRYPTO: 'Crypto',
+  INDIAN_INDEX: 'India Indices',
+  INDIAN_EQUITY: 'India Stocks',
 };
 
 export default function MarketAnalysisPage() {
@@ -146,7 +148,7 @@ export default function MarketAnalysisPage() {
         )}
       </div>
 
-      {(['CURRENCY', 'INDICES', 'COMMODITY', 'CRYPTO'] as MarketCategory[]).map((cat) => {
+      {(['CURRENCY', 'INDICES', 'COMMODITY', 'CRYPTO', 'INDIAN_INDEX', 'INDIAN_EQUITY'] as MarketCategory[]).map((cat) => {
         const items = byCategory.get(cat);
         if (!items?.length) return null;
         return (

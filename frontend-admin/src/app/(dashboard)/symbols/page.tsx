@@ -12,10 +12,19 @@ import { cn } from '@/lib/cn';
 type Symbol = {
   code: string;
   displayName: string;
-  category: 'CURRENCY' | 'INDICES' | 'COMMODITY' | 'CRYPTO';
+  category:
+    | 'CURRENCY'
+    | 'INDICES'
+    | 'COMMODITY'
+    | 'CRYPTO'
+    | 'INDIAN_EQUITY'
+    | 'INDIAN_INDEX';
   digits: number;
   pipSize: number;
   contractSize: number;
+  region?: 'GLOBAL' | 'IN';
+  currency?: 'USD' | 'INR';
+  lotSize?: number;
   visible: boolean;
 };
 
@@ -24,7 +33,18 @@ const CATEGORY_LABELS: Record<Symbol['category'], string> = {
   INDICES: 'Indices',
   COMMODITY: 'Commodity',
   CRYPTO: 'Crypto',
+  INDIAN_INDEX: 'India Indices',
+  INDIAN_EQUITY: 'India Stocks (NSE)',
 };
+
+const CATEGORY_ORDER: Symbol['category'][] = [
+  'CURRENCY',
+  'INDICES',
+  'COMMODITY',
+  'CRYPTO',
+  'INDIAN_INDEX',
+  'INDIAN_EQUITY',
+];
 
 export default function AdminSymbolsPage() {
   const toast = useToast();
@@ -87,15 +107,19 @@ export default function AdminSymbolsPage() {
           </CardBody>
         </Card>
       ) : (
-        (['CURRENCY', 'INDICES', 'COMMODITY', 'CRYPTO'] as Symbol['category'][]).map((cat) => {
+        CATEGORY_ORDER.map((cat) => {
           const items = grouped.get(cat);
           if (!items?.length) return null;
+          const isIndian = cat === 'INDIAN_EQUITY' || cat === 'INDIAN_INDEX';
           return (
             <Card key={cat}>
               <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
                 <div className="flex items-center gap-2">
                   <CandlestickChart className="h-4 w-4 text-text-muted" />
                   <h2 className="text-sm font-semibold">{CATEGORY_LABELS[cat]}</h2>
+                  {isIndian && (
+                    <Badge tone="warn">NSE · 09:15-15:30 IST</Badge>
+                  )}
                 </div>
                 <Badge tone="neutral">
                   {items.filter((s) => s.visible).length} / {items.length}
@@ -111,9 +135,13 @@ export default function AdminSymbolsPage() {
                     className="flex items-center justify-between px-5 py-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold">{s.code}</p>
+                      <p className="text-sm font-semibold">
+                        {s.currency === 'INR' ? '₹ ' : ''}
+                        {s.code}
+                      </p>
                       <p className="text-[11px] text-text-muted">
                         {s.displayName} · {s.digits} digits · contract {s.contractSize}
+                        {s.lotSize && s.lotSize > 1 ? ` · lot ${s.lotSize}` : ''}
                       </p>
                     </div>
                     <Toggle

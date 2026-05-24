@@ -1,4 +1,4 @@
-// PipNova — Prisma schema
+// IndiaSmartTrade — Prisma schema
 // Tables: users, wallets, wallet_transactions, deposits, withdrawals,
 //         positions, trade_history, live_quotes, bank_accounts,
 //         notifications, support_tickets, admin_logs, sessions

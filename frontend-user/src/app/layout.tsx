@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'PipNova',
+  title: 'IndiaSmartTrade',
   description: 'Real-time forex trading simulation',
 };
 

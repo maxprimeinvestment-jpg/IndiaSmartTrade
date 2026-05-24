@@ -2,7 +2,7 @@
 
 ## Goals
 
-PipNova is a **simulated forex trading platform**: live market data, internal execution. The system must:
+IndiaSmartTrade is a **simulated forex trading platform**: live market data, internal execution. The system must:
 
 1. Stream live quotes to users in real time with low latency.
 2. Open / close internal trade positions and recalculate live P&L on every tick.

@@ -76,7 +76,7 @@ export default function SettingsPage() {
   async function uploadAvatar(file: File) {
     setUploading(true);
     try {
-      const sigRes = await api.post('/upload/signature', { folder: 'pipnova/avatars' });
+      const sigRes = await api.post('/upload/signature', { folder: 'indiasmarttrade/avatars' });
       let url: string;
       if (sigRes.data.provider === 'stub') {
         const form = new FormData();

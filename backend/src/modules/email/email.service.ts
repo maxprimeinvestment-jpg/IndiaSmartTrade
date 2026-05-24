@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createTransport, type Transporter } from 'nodemailer';
+import { Resend } from 'resend';
 
 type SendArgs = {
   to: string;
@@ -10,73 +10,82 @@ type SendArgs = {
 };
 
 /**
- * Email delivery. In development (no SMTP_* env vars), every message is
- * logged to stdout so OTP / reset codes are visible in the backend logs.
- * In production, set SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / SMTP_FROM
- * — works with any SMTP relay (AWS SES, Resend, Mailgun, Postmark, Gmail, ...).
+ * Email delivery via Resend (https://resend.com).
+ *
+ * - Production (NODE_ENV=production): Resend errors throw and surface to the caller.
+ * - Development: if RESEND_API_KEY is unset OR Resend rejects the message (e.g.
+ *   the `onboarding@resend.dev` test sender refusing non-owner recipients
+ *   before you've verified a domain), the email body is logged to stdout so OTP
+ *   / reset codes are still readable. The request succeeds.
  */
 @Injectable()
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
-  private readonly transporter: Transporter | null;
+  private readonly resend: Resend | null;
   private readonly from: string;
+  private readonly isProd: boolean;
 
   constructor(private readonly config: ConfigService) {
-    const host = this.config.get<string>('SMTP_HOST');
-    const port = Number(this.config.get<string>('SMTP_PORT') ?? 587);
-    const user = this.config.get<string>('SMTP_USER');
-    const pass = this.config.get<string>('SMTP_PASS');
+    const apiKey = this.config.get<string>('RESEND_API_KEY');
     this.from =
-      this.config.get<string>('SMTP_FROM') ?? 'PipNova <no-reply@pipnova.local>';
+      this.config.get<string>('RESEND_FROM') ?? 'IndiaSmartTrade <onboarding@resend.dev>';
+    this.isProd = this.config.get<string>('NODE_ENV') === 'production';
 
-    if (host && user && pass) {
-      this.transporter = createTransport({
-        host,
-        port,
-        secure: port === 465,
-        auth: { user, pass },
-      });
-      this.logger.log(`SMTP configured: ${host}:${port} (from ${this.from})`);
+    if (apiKey) {
+      this.resend = new Resend(apiKey);
+      this.logger.log(`Resend configured (from ${this.from})`);
     } else {
-      this.transporter = null;
+      this.resend = null;
       this.logger.warn(
-        'SMTP not configured — emails will be logged to stdout (dev mode). Set SMTP_HOST/USER/PASS for real delivery.',
+        'RESEND_API_KEY not set — emails will be logged to stdout (dev mode).',
       );
     }
   }
 
   async send({ to, subject, text, html }: SendArgs): Promise<void> {
-    if (!this.transporter) {
-      this.logger.log(
-        `\n┌─── EMAIL (dev) ─────────────────────────────\n│ To:      ${to}\n│ Subject: ${subject}\n├─────────────────────────────────────────────\n${text
-          .split('\n')
-          .map((l) => `│ ${l}`)
-          .join('\n')}\n└─────────────────────────────────────────────`,
-      );
+    if (!this.resend) {
+      this.logToConsole(to, subject, text);
       return;
     }
     try {
-      await this.transporter.sendMail({
+      const result = await this.resend.emails.send({
         from: this.from,
         to,
         subject,
         text,
         html: html ?? text.replace(/\n/g, '<br>'),
       });
+      if (result.error) throw new Error(result.error.message);
     } catch (e) {
-      this.logger.error(`Failed to send email to ${to}: ${(e as Error).message}`);
-      throw e;
+      const msg = (e as Error).message;
+      if (this.isProd) {
+        this.logger.error(`Resend rejected mail to ${to}: ${msg}`);
+        throw e;
+      }
+      this.logger.warn(
+        `Resend rejected mail to ${to} (${msg}) — falling back to stdout (dev mode).`,
+      );
+      this.logToConsole(to, subject, text);
     }
   }
 
   async sendOtp(to: string, code: string, purpose: 'signup' | 'reset'): Promise<void> {
     const subject =
-      purpose === 'signup' ? 'Confirm your PipNova email' : 'Reset your PipNova password';
+      purpose === 'signup' ? 'Confirm your IndiaSmartTrade email' : 'Reset your IndiaSmartTrade password';
     const intro =
       purpose === 'signup'
-        ? "Welcome to PipNova! Use this code to finish creating your account."
-        : "Use this code to reset your PipNova password. If you didn't ask for this, ignore this email.";
+        ? 'Welcome to IndiaSmartTrade! Use this code to finish creating your account.'
+        : "Use this code to reset your IndiaSmartTrade password. If you didn't ask for this, ignore this email.";
     const text = `${intro}\n\nYour code: ${code}\n\nThis code expires in 10 minutes.`;
     await this.send({ to, subject, text });
+  }
+
+  private logToConsole(to: string, subject: string, text: string) {
+    this.logger.log(
+      `\n┌─── EMAIL (dev) ─────────────────────────────\n│ To:      ${to}\n│ Subject: ${subject}\n├─────────────────────────────────────────────\n${text
+        .split('\n')
+        .map((l) => `│ ${l}`)
+        .join('\n')}\n└─────────────────────────────────────────────`,
+    );
   }
 }

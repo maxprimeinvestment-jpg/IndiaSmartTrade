@@ -67,7 +67,7 @@ export default function FundWalletPage() {
   async function uploadFile(file: File) {
     setUploading(true);
     try {
-      const sigRes = await api.post('/upload/signature', { folder: 'pipnova/deposits' });
+      const sigRes = await api.post('/upload/signature', { folder: 'indiasmarttrade/deposits' });
       if (sigRes.data.provider === 'stub') {
         const form = new FormData();
         form.append('file', file);

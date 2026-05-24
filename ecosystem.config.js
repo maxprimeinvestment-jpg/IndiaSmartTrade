@@ -14,10 +14,10 @@
 module.exports = {
   apps: [
     {
-      name: 'pipnova-api',
+      name: 'indiasmarttrade-api',
       cwd: './backend',
       script: 'dist/main.js',
-      instances: process.env.PIPNOVA_API_INSTANCES || 'max',
+      instances: process.env.INDIASMARTTRADE_API_INSTANCES || 'max',
       exec_mode: 'cluster',
       max_memory_restart: '600M',
       kill_timeout: 8000,
@@ -28,7 +28,7 @@ module.exports = {
       },
     },
     {
-      name: 'pipnova-user',
+      name: 'indiasmarttrade-user',
       cwd: './frontend-user',
       script: 'node_modules/next/dist/bin/next',
       args: 'start -p 3010',
@@ -40,7 +40,7 @@ module.exports = {
       },
     },
     {
-      name: 'pipnova-admin',
+      name: 'indiasmarttrade-admin',
       cwd: './frontend-admin',
       script: 'node_modules/next/dist/bin/next',
       args: 'start -p 3011',

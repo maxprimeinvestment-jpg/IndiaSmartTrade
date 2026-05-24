@@ -67,7 +67,7 @@ export default function BankAccountPage() {
 
       <div className="space-y-2">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-text-muted">
-          PipNova receiving accounts (for deposits)
+          IndiaSmartTrade receiving accounts (for deposits)
         </h2>
         {banksQ.isLoading ? (
           <div className="space-y-2">

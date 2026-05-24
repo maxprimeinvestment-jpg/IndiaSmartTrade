@@ -22,6 +22,10 @@ export class MarketService {
         pipSize: s.pipSize,
         digits: s.digits,
         contractSize: s.contractSize,
+        region: s.region,
+        currency: s.currency,
+        lotSize: s.lotSize,
+        hours: s.hours ?? null,
         visible: true,
       }));
   }

@@ -1,4 +1,4 @@
-# PipNova
+# IndiaSmartTrade
 
 Real-time forex trading **simulation** web app. Users see live forex / index / commodity / crypto prices and place BUY / SELL trades with leverage, but **trades are simulated internally** against the live price feed — there is no broker integration. The platform manages all balances, P&L, deposits, and withdrawals as internal state.
 
@@ -38,7 +38,7 @@ There is **no root package.json** and **no monorepo tooling**. Each of `frontend
 docker compose up -d
 ```
 
-This starts `pipnova-postgres` (host port 5433 → container 5432) and `pipnova-redis` (host port 6380 → container 6379) with default dev credentials from `docker-compose.yml`. Non-default ports avoid colliding with other local Postgres/Redis instances.
+This starts `indiasmarttrade-postgres` (host port 5433 → container 5432) and `indiasmarttrade-redis` (host port 6380 → container 6379) with default dev credentials from `docker-compose.yml`. Non-default ports avoid colliding with other local Postgres/Redis instances.
 
 ### 2. Backend
 

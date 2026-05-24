@@ -14,9 +14,9 @@ export function TopBar() {
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
         <Link href="/quotes" className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-gradient text-sm font-bold text-white">
-            P
+            IS
           </span>
-          <span className="font-semibold tracking-tight">PipNova</span>
+          <span className="font-semibold tracking-tight">IndiaSmartTrade</span>
         </Link>
         <div className="flex items-center gap-2">
           <Link

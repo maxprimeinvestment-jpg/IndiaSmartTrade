@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
           <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-gradient text-white shadow-card">
             <ShieldCheck className="h-7 w-7" />
           </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight">PipNova Admin</h1>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight">IndiaSmartTrade Admin</h1>
           <p className="mt-1 text-sm text-text-muted">Back-office operations console.</p>
         </motion.div>
 

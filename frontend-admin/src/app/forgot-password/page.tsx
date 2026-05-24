@@ -103,7 +103,7 @@ export default function AdminForgotPasswordPage() {
           <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-gradient text-white shadow-card">
             <ShieldCheck className="h-7 w-7" />
           </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight">PipNova Admin</h1>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight">IndiaSmartTrade Admin</h1>
           <p className="mt-1 text-sm text-text-muted">
             {step === 'email'
               ? "We'll email a reset code if an account matches."
@@ -128,7 +128,7 @@ export default function AdminForgotPasswordPage() {
               </Link>
               <h2 className="text-xl font-semibold">Forgot password</h2>
               <p className="mb-5 text-xs text-text-muted">
-                Enter the admin email registered with PipNova.
+                Enter the admin email registered with IndiaSmartTrade.
               </p>
               <form onSubmit={requestReset} className="space-y-4">
                 <Input
@@ -138,7 +138,7 @@ export default function AdminForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="admin@pipnova.io"
+                  placeholder="admin@indiasmarttrade.com"
                 />
                 <Button
                   type="submit"

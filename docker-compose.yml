@@ -1,31 +1,31 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: pipnova-postgres
+    container_name: indiasmarttrade-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: pipnova
-      POSTGRES_PASSWORD: pipnova_dev_password
-      POSTGRES_DB: pipnova
+      POSTGRES_USER: indiasmarttrade
+      POSTGRES_PASSWORD: indiasmarttrade_dev_password
+      POSTGRES_DB: indiasmarttrade
     ports:
       - "5433:5432"
     volumes:
-      - pipnova_pg_data:/var/lib/postgresql/data
+      - indiasmarttrade_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pipnova"]
+      test: ["CMD-SHELL", "pg_isready -U indiasmarttrade"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
-    container_name: pipnova-redis
+    container_name: indiasmarttrade-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6380:6379"
     volumes:
-      - pipnova_redis_data:/data
+      - indiasmarttrade_redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,5 +33,5 @@ services:
       retries: 10
 
 volumes:
-  pipnova_pg_data:
-  pipnova_redis_data:
+  indiasmarttrade_pg_data:
+  indiasmarttrade_redis_data:

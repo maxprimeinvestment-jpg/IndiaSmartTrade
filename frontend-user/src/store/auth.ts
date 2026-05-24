@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import type { User } from '@shared/auth';
 
-const REFRESH_KEY = 'pipnova:auth:refresh';
+const REFRESH_KEY = 'indiasmarttrade:auth:refresh';
 
 type AuthState = {
   user: User | null;

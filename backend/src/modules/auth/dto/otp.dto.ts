@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class VerifySignupOtpDto {
-  @ApiProperty({ example: 'trader@pipnova.io' })
+  @ApiProperty({ example: 'trader@indiasmarttrade.com' })
   @IsEmail()
   email!: string;
 
@@ -14,13 +14,13 @@ export class VerifySignupOtpDto {
 }
 
 export class ForgotPasswordDto {
-  @ApiProperty({ example: 'trader@pipnova.io' })
+  @ApiProperty({ example: 'trader@indiasmarttrade.com' })
   @IsEmail()
   email!: string;
 }
 
 export class ResetPasswordDto {
-  @ApiProperty({ example: 'trader@pipnova.io' })
+  @ApiProperty({ example: 'trader@indiasmarttrade.com' })
   @IsEmail()
   email!: string;
 

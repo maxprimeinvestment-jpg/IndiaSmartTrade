@@ -27,7 +27,7 @@ NODE_ENV=development
 PORT=4000
 
 # Postgres
-DATABASE_URL=postgresql://pipnova:pipnova_dev_password@localhost:5433/pipnova?schema=public
+DATABASE_URL=postgresql://indiasmarttrade:indiasmarttrade_dev_password@localhost:5433/indiasmarttrade?schema=public
 
 # Redis
 REDIS_URL=redis://localhost:6380
@@ -45,7 +45,7 @@ CORS_ORIGINS=http://localhost:3000,http://localhost:3001
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
-CLOUDINARY_UPLOAD_PRESET=pipnova_screenshots
+CLOUDINARY_UPLOAD_PRESET=indiasmarttrade_screenshots
 
 # Market data provider (set in Agent 5)
 MARKET_PROVIDER=
@@ -57,7 +57,7 @@ MARKET_API_KEY=
 ```
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_WS_URL=http://localhost:4000
-NEXT_PUBLIC_APP_NAME=PipNova
+NEXT_PUBLIC_APP_NAME=IndiaSmartTrade
 ```
 
 ## Frontend admin (`frontend-admin/.env.local`)
@@ -65,7 +65,7 @@ NEXT_PUBLIC_APP_NAME=PipNova
 ```
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_WS_URL=http://localhost:4000
-NEXT_PUBLIC_APP_NAME=PipNova Admin
+NEXT_PUBLIC_APP_NAME=IndiaSmartTrade Admin
 ```
 
 ## Production

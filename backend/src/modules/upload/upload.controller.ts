@@ -39,7 +39,7 @@ export class UploadController {
     const apiKey = this.config.get<string>('CLOUDINARY_API_KEY');
     const cloudName = this.config.get<string>('CLOUDINARY_CLOUD_NAME');
     const uploadPreset = this.config.get<string>('CLOUDINARY_UPLOAD_PRESET');
-    const folder = body?.folder ?? 'pipnova';
+    const folder = body?.folder ?? 'indiasmarttrade';
     if (apiSecret && apiKey && cloudName && uploadPreset) {
       const timestamp = Math.floor(Date.now() / 1000);
       const params = `folder=${folder}&timestamp=${timestamp}&upload_preset=${uploadPreset}${apiSecret}`;

@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'PipNova Admin',
-  description: 'PipNova back-office dashboard',
+  title: 'IndiaSmartTrade Admin',
+  description: 'IndiaSmartTrade back-office dashboard',
 };
 
 export const viewport: Viewport = {

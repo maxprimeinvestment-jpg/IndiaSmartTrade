@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BaseMarketProvider } from './base';
-import { SYMBOLS } from '../symbols';
+import { SYMBOLS, type SymbolDef } from '../symbols';
 
 const TICK_INTERVAL_MS = 500;
 
@@ -21,9 +21,15 @@ function clamp(value: number, min: number, max: number): number {
 export class MockMarketProvider extends BaseMarketProvider {
   readonly providerName = 'mock';
   private interval: NodeJS.Timeout | null = null;
+  private readonly symbolFilter?: (s: SymbolDef) => boolean;
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService, symbolFilter?: (s: SymbolDef) => boolean) {
     super(config.get<string>('REDIS_URL') ?? 'redis://localhost:6379', 'MockMarketProvider');
+    this.symbolFilter = symbolFilter;
+  }
+
+  override get symbols(): readonly SymbolDef[] {
+    return this.symbolFilter ? SYMBOLS.filter(this.symbolFilter) : SYMBOLS;
   }
 
   protected async start() {
@@ -36,7 +42,7 @@ export class MockMarketProvider extends BaseMarketProvider {
   }
 
   private async tick() {
-    for (const sym of SYMBOLS) {
+    for (const sym of this.symbols) {
       const prev = this.state.get(sym.code);
       if (!prev) continue;
       const drift = sym.volatility * sym.pipSize * randn();

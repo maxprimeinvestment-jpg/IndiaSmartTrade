@@ -53,6 +53,7 @@ type SessionInput = {
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private readonly redis: Redis;
+  private readonly otpEnabled: boolean;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -61,20 +62,54 @@ export class AuthService {
     private readonly email: EmailService,
   ) {
     this.redis = new Redis(this.config.get<string>('REDIS_URL') ?? 'redis://localhost:6379');
+    this.otpEnabled = this.config.get<string>('AUTH_OTP_ENABLED') !== 'false';
+    if (!this.otpEnabled) {
+      this.logger.warn(
+        'AUTH_OTP_ENABLED=false — signup skips OTP and creates accounts immediately. NEVER use in production.',
+      );
+    }
   }
 
   /**
-   * Step 1 of signup — validates the input, stores the pending account in
-   * Redis (10 min TTL) keyed by email, sends a 6-digit OTP to the email.
-   * The user account is NOT created until verifySignupOtp() is called.
+   * Step 1 of signup. Two modes:
+   *
+   * - AUTH_OTP_ENABLED=true (default): validates input, stores a pending
+   *   account in Redis (10 min TTL), emails a 6-digit OTP. The User row is
+   *   only created in verifySignupOtp().
+   * - AUTH_OTP_ENABLED=false (dev convenience): creates the User + Wallet +
+   *   session immediately and returns tokens. Response shape matches
+   *   verifySignupOtp() so callers can detect mode by response keys.
    */
-  async requestSignupOtp(dto: SignupDto) {
+  async requestSignupOtp(dto: SignupDto, ctx?: { userAgent?: string; ip?: string }) {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (existing) throw new ConflictException('Email already registered');
 
+    const passwordHash = await bcrypt.hash(dto.password, 12);
+
+    if (!this.otpEnabled) {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            email: dto.email,
+            passwordHash,
+            fullName: dto.fullName,
+            phone: dto.phone ?? null,
+          },
+        });
+        await tx.wallet.create({ data: { userId: created.id } });
+        return created;
+      });
+      const tokens = await this.issueTokens({
+        userId: user.id,
+        role: user.role,
+        userAgent: ctx?.userAgent,
+        ip: ctx?.ip,
+      });
+      return { user: this.shape(user), ...tokens };
+    }
+
     const code = this.generateOtp();
     const codeHash = await bcrypt.hash(code, 10);
-    const passwordHash = await bcrypt.hash(dto.password, 12);
 
     const pending: SignupPending = {
       email: dto.email,

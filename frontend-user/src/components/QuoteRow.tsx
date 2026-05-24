@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
-import type { Quote } from '@shared/market';
+import { ChevronRight, Clock, TrendingDown, TrendingUp } from 'lucide-react';
+import type { CurrencyCode, MarketHours, Quote } from '@shared/market';
+import { isMarketOpen } from '@shared/market';
 import { Sparkline } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useFlash } from '@/hooks/useFlash';
@@ -13,6 +14,8 @@ type Symbol = {
   displayName: string;
   category: string;
   digits: number;
+  currency?: CurrencyCode;
+  hours?: MarketHours | null;
 };
 
 export function QuoteRow({
@@ -29,6 +32,8 @@ export function QuoteRow({
   const change = quote?.changePct24h ?? 0;
   const positive = change >= 0;
   const [tickPing, setTickPing] = useState(false);
+  const open = isMarketOpen(symbol.hours);
+  const currencyPrefix = symbol.currency === 'INR' ? '₹' : '';
 
   useEffect(() => {
     if (!flash) return;
@@ -55,7 +60,14 @@ export function QuoteRow({
           {symbol.code.slice(0, 3)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{symbol.code}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-sm font-semibold">{symbol.code}</p>
+            {!open && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                <Clock className="h-2.5 w-2.5" /> Closed
+              </span>
+            )}
+          </div>
           <p className="truncate text-[11px] text-text-muted">{symbol.displayName}</p>
         </div>
       </div>
@@ -64,7 +76,7 @@ export function QuoteRow({
       </div>
       <div className="text-right">
         <p className="font-mono text-sm font-semibold tabular-nums">
-          {quote ? quote.last.toFixed(symbol.digits) : '—'}
+          {quote ? `${currencyPrefix}${quote.last.toFixed(symbol.digits)}` : '—'}
         </p>
         <p
           className={cn(

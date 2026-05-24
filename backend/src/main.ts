@@ -61,8 +61,8 @@ async function bootstrap() {
   // Swagger only in non-prod by default; expose under /docs.
   if (!isProd || config.get<string>('SWAGGER_ENABLED') === 'true') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('PipNova API')
-      .setDescription('REST + WebSocket API for the PipNova trading simulation platform.')
+      .setTitle('IndiaSmartTrade API')
+      .setDescription('REST + WebSocket API for the IndiaSmartTrade trading simulation platform.')
       .setVersion('1.0.0')
       .addBearerAuth()
       .build();
@@ -73,7 +73,7 @@ async function bootstrap() {
   const port = Number(config.get<string>('PORT') ?? 4000);
   await app.listen(port, '0.0.0.0');
   new Logger('Bootstrap').log(
-    `PipNova API listening on :${port} (env=${config.get('NODE_ENV')}, market=${config.get('MARKET_PROVIDER') ?? 'mock'})`,
+    `IndiaSmartTrade API listening on :${port} (env=${config.get('NODE_ENV')}, market=${config.get('MARKET_PROVIDER') ?? 'mock'})`,
   );
 }
 

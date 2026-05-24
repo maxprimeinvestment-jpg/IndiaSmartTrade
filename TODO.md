@@ -1,4 +1,4 @@
-# PipNova — Production Readiness Checklist
+# IndiaSmartTrade — Production Readiness Checklist
 
 Audit date: 2026-05-10
 Legend: ✅ done & prod-ready · ⚠️ partial / has TODO · ❌ not started
@@ -53,7 +53,7 @@ Legend: ✅ done & prod-ready · ⚠️ partial / has TODO · ❌ not started
 - [x] ✅ **More menu** — entry points to deposit / withdraw / bank / tickets
 - [x] ✅ **Trade ticket modal** — Buy / Sell, leverage slider, SL / TP, margin preview
 - [x] ✅ **Bottom-tab nav, Socket.IO client, React Query, Zustand**
-- [x] ✅ **More menu sub-pages** — all six previously-stubbed pages now real: portfolio (stats, exposure breakdown, equity curve, P&L by symbol), market-analysis (top movers, volatility, full table by category, live WS-driven), leverage-fund (info + exposure calculator), bank-account (PipNova receiving banks + withdrawal copy), tickets (full thread UI + new user-side `/tickets` API), settings (profile edit, avatar upload, sign out)
+- [x] ✅ **More menu sub-pages** — all six previously-stubbed pages now real: portfolio (stats, exposure breakdown, equity curve, P&L by symbol), market-analysis (top movers, volatility, full table by category, live WS-driven), leverage-fund (info + exposure calculator), bank-account (IndiaSmartTrade receiving banks + withdrawal copy), tickets (full thread UI + new user-side `/tickets` API), settings (profile edit, avatar upload, sign out)
 
 ---
 
@@ -103,6 +103,14 @@ These are the **only** items actually blocking a real production launch:
 ## Nice-to-have (not blocking)
 
 - ~~More-menu sub-pages~~ ✅ Fixed 2026-05-10 — all six built (portfolio, market-analysis, leverage-fund, bank-account, tickets, settings); user-side `/tickets` API added
+- ~~Indian market support~~ ✅ Added 2026-05-16 — NIFTY 50, BANK NIFTY, top 15 NSE stocks. Real-time prices via NSE public API (3s poll, cookie warmup, mock fallback). New `multi` market provider mode composites Twelve Data (global) + NSE (Indian). Trading blocked outside 9:15-15:30 IST + NSE holidays. Lot-size enforced. ₹ display in user/admin UI.
+- ~~Email provider~~ ✅ Migrated 2026-05-17 — nodemailer/SMTP → Resend SDK. Dev-mode console fallback when Resend rejects (test sender + non-owner recipient). `AUTH_OTP_ENABLED=false` env flag added for dev convenience (skip OTP step entirely).
+
+---
+
+## Production launch checklist
+
+See [`docs/PRODUCTION_CHECKLIST.md`](docs/PRODUCTION_CHECKLIST.md) for the full launch plan — domain + email + AWS infrastructure + secrets rotation + monitoring + legal.
 - KYC document upload + admin review flow (schema has slots, no UI)
 - Per-user rate limiting on top of global throttler
 - Email / SMS provider for OTP / notifications (currently in-app only)

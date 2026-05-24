@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
           transition={{ duration: 0.4 }}
           className="mb-8 text-center"
         >
-          <h1 className="text-4xl font-bold tracking-tight">PipNova</h1>
+          <h1 className="text-4xl font-bold tracking-tight">IndiaSmartTrade</h1>
           <p className="mt-2 text-sm text-text-muted">
             {step === 'email'
               ? "We'll email you a code to reset your password."

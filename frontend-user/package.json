@@ -1,8 +1,8 @@
 {
-  "name": "pipnova-user",
+  "name": "indiasmarttrade-user",
   "version": "0.1.0",
   "private": true,
-  "description": "PipNova user-facing trading app (Next.js 14 App Router)",
+  "description": "IndiaSmartTrade user-facing trading app (Next.js 14 App Router)",
   "scripts": {
     "sync:shared": "node ../scripts/sync-shared.mjs frontend-user",
     "predev": "npm run sync:shared",

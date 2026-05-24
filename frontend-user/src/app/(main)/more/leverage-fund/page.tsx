@@ -45,7 +45,7 @@ export default function LeverageFundPage() {
               Trade up to <span className="font-mono">400×</span> your stake.
             </p>
             <p className="text-xs opacity-80">
-              Leverage lets a small margin control a large position. PipNova locks the margin in your wallet — exposure is multiplied, profit and loss too.
+              Leverage lets a small margin control a large position. IndiaSmartTrade locks the margin in your wallet — exposure is multiplied, profit and loss too.
             </p>
           </div>
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 backdrop-blur">

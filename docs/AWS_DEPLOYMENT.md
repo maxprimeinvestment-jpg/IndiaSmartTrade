@@ -1,4 +1,4 @@
-# Deploying PipNova to AWS
+# Deploying IndiaSmartTrade to AWS
 
 This guide walks you from a fresh AWS account to a working production deploy on a single EC2 instance running everything via Docker Compose. Postgres and Redis run as containers on the same VM — simplest path, perfect for soft-launch / closed-beta. Once you're past that, see [Scaling out](#scaling-out-graduating-from-single-vm) at the bottom.
 
@@ -11,7 +11,7 @@ Buy / set up these once, then keep the values handy:
 | Thing | Purpose | Where |
 | --- | --- | --- |
 | **AWS account** | EC2, Route 53, billing | aws.amazon.com |
-| **Domain name** | e.g. `pipnova.com` | any registrar (Route 53, Namecheap, GoDaddy) |
+| **Domain name** | e.g. `indiasmarttrade.com` | any registrar (Route 53, Namecheap, GoDaddy) |
 | **SSH keypair** | log in to EC2 | EC2 console → Key Pairs (download the `.pem` file) |
 | **Twelve Data API key** | live forex feed | twelvedata.com (free tier works) |
 | **Strong secrets** | JWT + DB + Redis passwords | generate with `openssl rand -base64 48` (4 of them) |
@@ -47,7 +47,7 @@ In the AWS Console → **EC2** → **Launch instance**.
 
 | Field | Value |
 | --- | --- |
-| Name | `pipnova-prod` |
+| Name | `indiasmarttrade-prod` |
 | AMI | **Ubuntu Server 22.04 LTS** (free-tier eligible) |
 | Instance type | **t3.medium** (2 vCPU, 4 GB RAM) — minimum for all 6 containers comfortably. `t3.small` works for testing only. |
 | Key pair | the keypair you created above |
@@ -71,7 +71,7 @@ Do **not** open 4000 / 3010 / 3011 / 5432 / 6379 to the public — nginx proxies
 
 A fresh EC2 public IP changes every reboot. An Elastic IP is permanent and free as long as it's attached.
 
-EC2 Console → **Elastic IPs** → **Allocate** → after it appears, **Actions → Associate Elastic IP address** → pick the `pipnova-prod` instance.
+EC2 Console → **Elastic IPs** → **Allocate** → after it appears, **Actions → Associate Elastic IP address** → pick the `indiasmarttrade-prod` instance.
 
 Copy this IP — you'll point your domain at it next.
 
@@ -83,15 +83,15 @@ In your DNS provider (Route 53 or wherever) add **A records**:
 
 | Name | Type | Value | TTL |
 | --- | --- | --- | --- |
-| `@` (or `pipnova.com`) | A | your Elastic IP | 300 |
+| `@` (or `indiasmarttrade.com`) | A | your Elastic IP | 300 |
 | `www` | A | your Elastic IP | 300 |
 
-If you also want a separate `admin.pipnova.com` host, add an A record for it too. Otherwise the admin app is reachable at `pipnova.com/admin` automatically.
+If you also want a separate `admin.indiasmarttrade.com` host, add an A record for it too. Otherwise the admin app is reachable at `indiasmarttrade.com/admin` automatically.
 
 DNS takes anywhere from 30 seconds to a few hours to propagate. Verify with:
 
 ```bash
-dig +short pipnova.com    # should print the Elastic IP
+dig +short indiasmarttrade.com    # should print the Elastic IP
 ```
 
 ---
@@ -101,8 +101,8 @@ dig +short pipnova.com    # should print the Elastic IP
 From your laptop:
 
 ```bash
-chmod 600 ~/Downloads/pipnova-key.pem
-ssh -i ~/Downloads/pipnova-key.pem ubuntu@<elastic-ip>
+chmod 600 ~/Downloads/indiasmarttrade-key.pem
+ssh -i ~/Downloads/indiasmarttrade-key.pem ubuntu@<elastic-ip>
 ```
 
 On the server, install Docker (one-time):
@@ -117,7 +117,7 @@ exit                    # log out so the group change takes effect
 SSH back in:
 
 ```bash
-ssh -i ~/Downloads/pipnova-key.pem ubuntu@<elastic-ip>
+ssh -i ~/Downloads/indiasmarttrade-key.pem ubuntu@<elastic-ip>
 docker --version        # confirm install
 ```
 
@@ -127,14 +127,14 @@ docker --version        # confirm install
 
 ```bash
 sudo apt install -y git
-git clone https://github.com/<your-org>/pipnova.git
-cd pipnova
+git clone https://github.com/<your-org>/indiasmarttrade.git
+cd indiasmarttrade
 ```
 
 If the repo is private, create a GitHub deploy key on the server:
 
 ```bash
-ssh-keygen -t ed25519 -C "pipnova-prod" -f ~/.ssh/id_ed25519 -N ""
+ssh-keygen -t ed25519 -C "indiasmarttrade-prod" -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub
 ```
 
@@ -163,24 +163,24 @@ Required values:
 
 ```env
 HTTP_PORT=80
-POSTGRES_USER=pipnova
+POSTGRES_USER=indiasmarttrade
 POSTGRES_PASSWORD=...        # generated above
-POSTGRES_DB=pipnova
+POSTGRES_DB=indiasmarttrade
 REDIS_PASSWORD=...           # generated above
 JWT_ACCESS_SECRET=...        # generated above
 JWT_REFRESH_SECRET=...       # generated above (different value!)
 JWT_ACCESS_TTL=15m
 JWT_REFRESH_TTL=30d
-CORS_ORIGINS=https://pipnova.com,https://www.pipnova.com
-NEXT_PUBLIC_API_URL=https://pipnova.com/api
-NEXT_PUBLIC_WS_URL=https://pipnova.com/api
+CORS_ORIGINS=https://indiasmarttrade.com,https://www.indiasmarttrade.com
+NEXT_PUBLIC_API_URL=https://indiasmarttrade.com/api
+NEXT_PUBLIC_WS_URL=https://indiasmarttrade.com/api
 MARKET_PROVIDER=twelvedata
 MARKET_API_KEY=<your-twelvedata-key>
 # Cloudinary — leave blank if you don't have an account
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
-CLOUDINARY_UPLOAD_PRESET=pipnova_screenshots
+CLOUDINARY_UPLOAD_PRESET=indiasmarttrade_screenshots
 ```
 
 Save and close (`Ctrl+O`, `Enter`, `Ctrl+X` in nano).
@@ -247,7 +247,7 @@ Output:
 ✓ Created SUPER_ADMIN: you@example.com (id 4f1c…)
 ```
 
-You can now log in to `https://pipnova.com/admin` with that email + password. Re-run the script (with the same email) to update an existing admin's password or change their role.
+You can now log in to `https://indiasmarttrade.com/admin` with that email + password. Re-run the script (with the same email) to update an existing admin's password or change their role.
 
 > The script bypasses the email-OTP signup flow on purpose — the first admin must be created before email is even configured. After this you can use the same script to add more admins, or promote existing users by email.
 
@@ -268,10 +268,10 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod stop nginx
 
 # Issue the cert (interactive — answer the email + ToS prompts)
 sudo certbot certonly --standalone \
-  -d pipnova.com -d www.pipnova.com
+  -d indiasmarttrade.com -d www.indiasmarttrade.com
 
-# Cert files land in /etc/letsencrypt/live/pipnova.com/
-sudo ls /etc/letsencrypt/live/pipnova.com/
+# Cert files land in /etc/letsencrypt/live/indiasmarttrade.com/
+sudo ls /etc/letsencrypt/live/indiasmarttrade.com/
 # → fullchain.pem  privkey.pem
 ```
 
@@ -286,16 +286,16 @@ Replace the `server { listen 80; ... }` block with:
 ```nginx
 server {
   listen 80;
-  server_name pipnova.com www.pipnova.com;
+  server_name indiasmarttrade.com www.indiasmarttrade.com;
   return 301 https://$host$request_uri;
 }
 
 server {
   listen 443 ssl http2;
-  server_name pipnova.com www.pipnova.com;
+  server_name indiasmarttrade.com www.indiasmarttrade.com;
 
-  ssl_certificate     /etc/letsencrypt/live/pipnova.com/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/pipnova.com/privkey.pem;
+  ssl_certificate     /etc/letsencrypt/live/indiasmarttrade.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/indiasmarttrade.com/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3;
 
   # ... keep all the existing location / location /api/ etc blocks ...
@@ -322,14 +322,14 @@ Bring nginx back up:
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d nginx
 ```
 
-Visit `https://pipnova.com` — green padlock, real HTTPS.
+Visit `https://indiasmarttrade.com` — green padlock, real HTTPS.
 
 **Auto-renew (do this once):**
 
 ```bash
 sudo crontab -e
 # add this line:
-0 3 * * * certbot renew --pre-hook "docker compose -f /home/ubuntu/pipnova/docker-compose.prod.yml --env-file /home/ubuntu/pipnova/.env.prod stop nginx" --post-hook "docker compose -f /home/ubuntu/pipnova/docker-compose.prod.yml --env-file /home/ubuntu/pipnova/.env.prod start nginx"
+0 3 * * * certbot renew --pre-hook "docker compose -f /home/ubuntu/indiasmarttrade/docker-compose.prod.yml --env-file /home/ubuntu/indiasmarttrade/.env.prod stop nginx" --post-hook "docker compose -f /home/ubuntu/indiasmarttrade/docker-compose.prod.yml --env-file /home/ubuntu/indiasmarttrade/.env.prod start nginx"
 ```
 
 Lets-Encrypt certs are valid for 90 days; this re-runs every night and renews when needed.
@@ -343,7 +343,7 @@ Without SMTP configured, signup OTPs and password-reset codes are logged to the 
 The fastest path on AWS is **SES (Simple Email Service)** — same account, no extra signup, generous free tier (62k emails/month from EC2).
 
 1. **Verify your sending domain.**
-   AWS Console → **SES** → **Verified identities** → **Create identity** → Domain `pipnova.com`. SES gives you DNS records (3 CNAMEs for DKIM, optionally one TXT for SPF). Add them to Route 53 (one click via the SES "Publish DNS records" button if you use Route 53 for the domain).
+   AWS Console → **SES** → **Verified identities** → **Create identity** → Domain `indiasmarttrade.com`. SES gives you DNS records (3 CNAMEs for DKIM, optionally one TXT for SPF). Add them to Route 53 (one click via the SES "Publish DNS records" button if you use Route 53 for the domain).
    Wait 5–15 minutes for `Verification status: Verified`.
 
 2. **Get out of the SES sandbox.**
@@ -359,7 +359,7 @@ The fastest path on AWS is **SES (Simple Email Service)** — same account, no e
    SMTP_PORT=587
    SMTP_USER=<the IAM SMTP username from step 3>
    SMTP_PASS=<the IAM SMTP password from step 3>
-   SMTP_FROM="PipNova <no-reply@pipnova.com>"
+   SMTP_FROM="IndiaSmartTrade <no-reply@indiasmarttrade.com>"
    ```
 
    ```bash
@@ -377,9 +377,9 @@ The fastest path on AWS is **SES (Simple Email Service)** — same account, no e
 
 | Check | Expected |
 | --- | --- |
-| `https://pipnova.com` | user app loads, padlock green |
-| `https://pipnova.com/admin` | admin login |
-| `https://pipnova.com/api/health/ready` | `{"status":"ok","db":true,"redis":true,...}` |
+| `https://indiasmarttrade.com` | user app loads, padlock green |
+| `https://indiasmarttrade.com/admin` | admin login |
+| `https://indiasmarttrade.com/api/health/ready` | `{"status":"ok","db":true,"redis":true,...}` |
 | Open a trade in the user app | live P&L updates over WebSocket (no errors in browser console) |
 | Approve a deposit in admin | wallet credits, audit log entry appears |
 | Reboot the EC2 instance | all containers come back up automatically (compose has `restart: unless-stopped`) |
@@ -394,7 +394,7 @@ If any of these fail, jump to [Troubleshooting](#troubleshooting).
 
 ```bash
 ssh ubuntu@<ip>
-cd pipnova
+cd indiasmarttrade
 git pull
 docker compose -f docker-compose.prod.yml --env-file .env.prod build
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
@@ -417,18 +417,18 @@ Containerised Postgres needs you to wire up backups yourself. Simplest reliable 
 ```bash
 # one-off backup
 docker exec $(docker compose -f docker-compose.prod.yml --env-file .env.prod ps -q postgres) \
-  pg_dump -U pipnova pipnova | gzip > ~/backups/pipnova-$(date +%F).sql.gz
+  pg_dump -U indiasmarttrade indiasmarttrade | gzip > ~/backups/indiasmarttrade-$(date +%F).sql.gz
 
 # nightly cron — add to `crontab -e`
-0 2 * * * mkdir -p ~/backups && docker exec $(docker compose -f /home/ubuntu/pipnova/docker-compose.prod.yml --env-file /home/ubuntu/pipnova/.env.prod ps -q postgres) pg_dump -U pipnova pipnova | gzip > ~/backups/pipnova-$(date +\%F).sql.gz && find ~/backups -name "*.sql.gz" -mtime +14 -delete
+0 2 * * * mkdir -p ~/backups && docker exec $(docker compose -f /home/ubuntu/indiasmarttrade/docker-compose.prod.yml --env-file /home/ubuntu/indiasmarttrade/.env.prod ps -q postgres) pg_dump -U indiasmarttrade indiasmarttrade | gzip > ~/backups/indiasmarttrade-$(date +\%F).sql.gz && find ~/backups -name "*.sql.gz" -mtime +14 -delete
 ```
 
-Better long-term: ship backups off-VM. Easiest is to also `aws s3 cp ~/backups/*.sql.gz s3://my-pipnova-backups/` after each dump (install `awscli` and create an IAM user with S3 write).
+Better long-term: ship backups off-VM. Easiest is to also `aws s3 cp ~/backups/*.sql.gz s3://my-indiasmarttrade-backups/` after each dump (install `awscli` and create an IAM user with S3 write).
 
 ### Restoring from backup
 
 ```bash
-gunzip -c ~/backups/pipnova-2026-05-10.sql.gz | docker exec -i $(docker compose -f docker-compose.prod.yml --env-file .env.prod ps -q postgres) psql -U pipnova -d pipnova
+gunzip -c ~/backups/indiasmarttrade-2026-05-10.sql.gz | docker exec -i $(docker compose -f docker-compose.prod.yml --env-file .env.prod ps -q postgres) psql -U indiasmarttrade -d indiasmarttrade
 ```
 
 ### Monitoring
@@ -436,7 +436,7 @@ gunzip -c ~/backups/pipnova-2026-05-10.sql.gz | docker exec -i $(docker compose 
 For a single-VM deploy, the bare minimum is:
 
 - AWS CloudWatch alarms on the EC2 instance (CPU > 80%, status check fails) — free, set up in the EC2 console.
-- A status-page ping to `https://pipnova.com/api/health` from a free service like UptimeRobot.
+- A status-page ping to `https://indiasmarttrade.com/api/health` from a free service like UptimeRobot.
 
 Wire Sentry by adding `SENTRY_DSN` to `.env.prod` and the SDK init in `backend/src/main.ts` (a TODO in the codebase).
 

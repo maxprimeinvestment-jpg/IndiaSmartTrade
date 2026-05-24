@@ -75,10 +75,10 @@ export default function Sidebar() {
     <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-bg-surface md:flex">
       <div className="flex h-16 items-center gap-3 border-b border-border px-5">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-gradient text-base font-bold text-white">
-          P
+          IS
         </span>
         <div>
-          <p className="text-sm font-semibold leading-none">PipNova</p>
+          <p className="text-sm font-semibold leading-none">IndiaSmartTrade</p>
           <p className="mt-1 text-[10px] uppercase tracking-wider text-text-muted">Admin</p>
         </div>
       </div>
